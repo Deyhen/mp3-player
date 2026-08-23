@@ -141,6 +141,9 @@ export const createSessionSlice: StateCreator<AppState, ImmerMiddleware, [], Ses
       })
     },
     selectTrack: (id: Session['trackState']['trackId']) => {
+      const seekTo = get().playerActions.seek
+      seekTo(0)
+
       set((state) => {
         state.session.trackId = id
       })

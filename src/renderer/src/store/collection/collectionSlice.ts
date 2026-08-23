@@ -67,13 +67,11 @@ export const createCollectionSlice: StateCreator<AppState, ImmerMiddleware, [], 
       await get().collectionActions.loadCollection()
     },
     importTracksFromFiles: async () => {
-      collectionService.importTracksFromFiles()
-
+      await collectionService.importTracksFromFiles()
       await get().collectionActions.loadCollection()
     },
     importTracksFromFolders: async () => {
-      collectionService.importTracksFromFolders()
-
+      await collectionService.importTracksFromFolders()
       await get().collectionActions.loadCollection()
     }
   }
