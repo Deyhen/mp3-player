@@ -182,8 +182,3 @@ export function getAllTracks(): Tracks {
   const tracks = store.get('tracks')
   return tracks
 }
-
-// export function getTracksByIds(trackIds: Track['id'][]): Track[] {
-//   const tracks = store.get('tracks')
-//   return trackIds.map((id) => tracks.byId[id]).filter(Boolean)
-// }

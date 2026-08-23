@@ -58,11 +58,13 @@ export const createCollectionSlice: StateCreator<AppState, ImmerMiddleware, [], 
         })
       }
     },
-    deleteTracks: async () => {
-      const focusedTracks = get().session.focusedTracks
+    deleteTracks: async (all: boolean) => {
       const currentPlaylistId = get().session.playlistId
+      const tracksToDelete = all
+        ? get().collection.playlists.byId[currentPlaylistId].trackIds
+        : get().session.focusedTracks
 
-      collectionService.deleteTracks(focusedTracks, currentPlaylistId)
+      collectionService.deleteTracks(tracksToDelete, currentPlaylistId)
 
       await get().collectionActions.loadCollection()
     },
