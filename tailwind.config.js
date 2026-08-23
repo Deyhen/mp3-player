@@ -15,15 +15,6 @@ module.exports = {
         white: '#FFFFFF',
         black: '#000000'
       },
-      spacing: {
-        xs: '360px',
-        sm: '480px',
-        md: '600px',
-        lg: '768px',
-        xl: '1024px',
-        '2xl': '1280px',
-        '3xl': '1440px'
-      },
       fontSize: {
         xs: ['12px', '18px'],
         sm: ['14px', '20px'],
@@ -44,6 +35,15 @@ module.exports = {
         montserrat: ['Montserrat', 'sans-serif'],
         assistant: ['Assistant', 'sans-serif'],
         apple: ['"Apple SD Gothic Neo"', 'sans-serif']
+      },
+      spacing: {
+        xs: '360px',
+        sm: '480px',
+        md: '600px',
+        lg: '768px',
+        xl: '1024px',
+        '2xl': '1280px',
+        '3xl': '1440px'
       },
       keyframes: {
         'fade-in-up': {

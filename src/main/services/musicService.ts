@@ -1,8 +1,8 @@
 import { dialog } from 'electron'
+import fs from 'fs'
 import { parseFile } from 'music-metadata'
 import path from 'path'
-import fs from 'fs'
-import type { Playlist, Track } from '../../types/global'
+import type { Playlist, Playlists, Track, Tracks } from '../../types/core'
 import store from '../store'
 
 const AUDIO_REGEX = /\.(mp3|wav|flac|m4a)$/i
@@ -46,18 +46,47 @@ async function parseTracksFromPaths(paths: string[]): Promise<Track[]> {
 }
 
 function saveTracksToCurrentPlaylist(newTracks: Track[]): Track[] {
-  const playlists = store.get('playlists') ?? []
-  const current = playlists[0] ?? { id: 1, name: 'Default', tracks: [] }
+  const playlists = store.get('playlists')
+  const tracks = store.get('tracks')
 
-  const updated: Playlist = {
-    ...current,
-    tracks: [...current.tracks, ...newTracks]
+  const currentPlaylistId = playlists.allIds[0]
+  const currentPlaylist = playlists.byId[currentPlaylistId]
+
+  // Add new tracks to normalized store
+  const updatedTracksById = { ...tracks.byId }
+  const updatedTrackIds = [...tracks.allIds]
+  const newTrackIds: string[] = []
+
+  for (const track of newTracks) {
+    updatedTracksById[track.id] = track
+    if (!updatedTrackIds.includes(track.id)) {
+      updatedTrackIds.push(track.id)
+    }
+    newTrackIds.push(track.id)
   }
 
-  const updatedPlaylists = [updated, ...playlists.slice(1)]
-  store.set('playlists', updatedPlaylists)
+  store.set('tracks', {
+    byId: updatedTracksById,
+    allIds: updatedTrackIds
+  })
 
-  return updated.tracks
+  // Update playlist with new track references
+  const updatedPlaylist: Playlist = {
+    ...currentPlaylist,
+    trackIds: [...currentPlaylist.trackIds, ...newTrackIds],
+    updatedAt: Date.now()
+  }
+
+  store.set('playlists', {
+    ...playlists,
+    byId: {
+      ...playlists.byId,
+      [currentPlaylistId]: updatedPlaylist
+    }
+  })
+
+  // Return all tracks for the updated playlist
+  return updatedPlaylist.trackIds.map((id) => updatedTracksById[id])
 }
 
 export async function importMusicFromFiles(): Promise<Track[]> {
@@ -84,19 +113,73 @@ export async function importMusicFromFolders(): Promise<Track[]> {
   return saveTracksToCurrentPlaylist(tracks)
 }
 
-export function deleteTracks(tracks: Track['id'][], playlist: Playlist) {
-  const updatedTracks = playlist.tracks.filter((track) => !tracks.includes(track.id))
-  const allPlaylists = getAllPlaylists()
-
-  const updatedPlaylists = allPlaylists.map((p) =>
-    p.id === playlist.id ? { ...p, tracks: updatedTracks } : p
-  )
-
-  store.set('playlists', updatedPlaylists)
-  return updatedPlaylists
-}
-
-export function getAllPlaylists(): Playlist[] {
+export function deleteTracks(
+  trackIdsToDelete: Track['id'][],
+  playlistId: Playlist['id']
+): Playlists {
   const playlists = store.get('playlists')
-  return playlists ?? []
+  const tracks = store.get('tracks')
+  const playlist = playlists.byId[playlistId]
+
+  if (!playlist) {
+    return getAllPlaylists()
+  }
+
+  // Remove track IDs from the playlist
+  const updatedPlaylist: Playlist = {
+    ...playlist,
+    trackIds: playlist.trackIds.filter((id) => !trackIdsToDelete.includes(id)),
+    updatedAt: Date.now()
+  }
+
+  // Update playlists store
+  store.set('playlists', {
+    ...playlists,
+    byId: {
+      ...playlists.byId,
+      [playlistId]: updatedPlaylist
+    }
+  })
+
+  // Remove tracks that are no longer referenced by any playlist
+  const allPlaylistTrackIds = new Set<string>()
+  const updatedPlaylists = store.get('playlists')
+
+  for (const id of updatedPlaylists.allIds) {
+    for (const trackId of updatedPlaylists.byId[id].trackIds) {
+      allPlaylistTrackIds.add(trackId)
+    }
+  }
+
+  const updatedTracksById: Record<string, Track> = {}
+  const updatedTrackAllIds: string[] = []
+
+  for (const trackId of tracks.allIds) {
+    if (allPlaylistTrackIds.has(trackId)) {
+      updatedTracksById[trackId] = tracks.byId[trackId]
+      updatedTrackAllIds.push(trackId)
+    }
+  }
+
+  store.set('tracks', {
+    byId: updatedTracksById,
+    allIds: updatedTrackAllIds
+  })
+
+  return getAllPlaylists()
 }
+
+export function getAllPlaylists(): Playlists {
+  const playlists = store.get('playlists')
+  return playlists
+}
+
+export function getAllTracks(): Tracks {
+  const tracks = store.get('tracks')
+  return tracks
+}
+
+// export function getTracksByIds(trackIds: Track['id'][]): Track[] {
+//   const tracks = store.get('tracks')
+//   return trackIds.map((id) => tracks.byId[id]).filter(Boolean)
+// }

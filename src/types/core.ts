@@ -6,10 +6,22 @@ export interface Track {
   duration: number
 }
 
+export interface Tracks {
+  byId: Record<Track['id'], Track>
+  allIds: Track['id'][]
+}
+
 export interface Playlist {
-  tracks: Track[]
   id: string
   name: string
+  trackIds: Track['id'][]
+  createdAt: number
+  updatedAt: number
+}
+
+export interface Playlists {
+  byId: Record<Playlist['id'], Playlist>
+  allIds: Playlist['id'][]
 }
 
 export type SortTypes = 'duration' | 'default' | 'author' | 'label'
@@ -21,7 +33,7 @@ export interface ConfigType {
 
 export interface Session {
   playlistId: Playlist['id']
-  trackState: { timePosition: number; trackId?: Track['id'] }
+  trackState: { timePosition: number; trackId: Track['id'] }
 }
 
 export interface TracksFilters {
@@ -46,9 +58,10 @@ export interface WindowApi {
     loadAudioFile(filePath: string): Promise<ArrayBuffer>
   }
   tracks: {
-    deleteTracks(trackIds: Track['id'][], playlist: Playlist): Promise<Playlist[]>
+    deleteTracks(trackIds: Track['id'][], playlist: Playlist['id']): Promise<Playlist[]>
+    getTracks(): Promise<Tracks>
   }
-  playlists: { getPlaylists(): Promise<Playlist[]> }
+  playlists: { getPlaylists(): Promise<Playlists> }
   config: {
     getConfig(): Promise<ConfigType>
     setVolume(volume: number): Promise<void>

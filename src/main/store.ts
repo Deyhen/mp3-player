@@ -1,32 +1,35 @@
 import Store from 'electron-store'
-import type { ConfigType, Playlist, Track } from '../types/global'
-
-export interface ActiveSession {
-  activePlaylistId: Playlist['id']
-  trackState: { timePosition: number; trackId?: Track['id'] }
-}
+import type { ConfigType, Playlist, Playlists, Session, Tracks } from '../types/core'
 
 type Schema = {
-  playlists: Playlist[]
-  activeSession: ActiveSession
+  playlists: Playlists
+  tracks: Tracks
+  session: Session
   config: ConfigType
 }
 
-const defaultPlaylists = [
-  {
-    tracks: [],
-    name: 'Default',
-    id: '1'
-  }
-]
+const defaultPlaylist: Playlist = {
+  id: '1',
+  name: 'Default',
+  trackIds: [],
+  createdAt: Date.now(),
+  updatedAt: Date.now()
+}
 
 const store = new Store<Schema>({
-  name: 'playeer-data',
+  name: 'player-data',
   defaults: {
-    playlists: defaultPlaylists,
-    activeSession: {
-      activePlaylistId: defaultPlaylists[0].id,
-      trackState: { trackId: undefined, timePosition: 0 }
+    playlists: {
+      byId: { [defaultPlaylist.id]: defaultPlaylist },
+      allIds: [defaultPlaylist.id]
+    },
+    tracks: {
+      byId: {},
+      allIds: []
+    },
+    session: {
+      playlistId: defaultPlaylist.id,
+      trackState: null
     },
     config: {
       volume: 0.5,

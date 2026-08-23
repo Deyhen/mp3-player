@@ -1,19 +1,21 @@
-import { app, shell, BrowserWindow, ipcMain } from 'electron'
+import { electronApp, is, optimizer } from '@electron-toolkit/utils'
+import { app, BrowserWindow, ipcMain, shell } from 'electron'
 import { join } from 'path'
-import { electronApp, optimizer, is } from '@electron-toolkit/utils'
+import { getSession, setActiveTrack, setSession } from './services/activeSessionService'
+import { getConfig, setSort, setVolume } from './services/configService'
 import {
-  getAllPlaylists,
+  // getTracksByIds,
   deleteTracks,
+  getAllPlaylists,
+  getAllTracks,
   importMusicFromFiles,
   importMusicFromFolders
 } from './services/musicService'
-import { getActiveSession, setActiveSession, setActiveTrack } from './services/activeSessionService'
-import { getConfig, setVolume, setSort } from './services/configService'
 
 import fs from 'fs'
-import { Playlist, SortTypes, Track } from '../types/global'
+import type { Playlist, Session, SortTypes, Track } from '../types/core'
 
-function createWindow() {
+function createWindow(): BrowserWindow {
   const mainWindow = new BrowserWindow({
     width: 350,
     height: 500,
@@ -66,32 +68,37 @@ app.whenReady().then(() => {
     if (BrowserWindow.getAllWindows().length === 0) window = createWindow()
   })
 
+  // Window controls
   ipcMain.handle('window:close', () => window.close())
   ipcMain.handle('window:minimize', () => window.minimize())
 
-  //music
+  // Music / File Manager
   ipcMain.handle('music:import-files', () => importMusicFromFiles())
   ipcMain.handle('music:import-folders', () => importMusicFromFolders())
-  ipcMain.handle('playlists:get', () => {
-    return getAllPlaylists()
-  })
   ipcMain.handle('music:load-buffer', async (_e, filePath: string) => {
     return fs.promises.readFile(filePath)
   })
-  ipcMain.handle('tracks:delete', (_e, trackIds: string[], playlist: Playlist) => {
-    return deleteTracks(trackIds, playlist)
-  })
 
-  //session
-  ipcMain.handle('session:get', () => getActiveSession())
+  // Playlists
+  ipcMain.handle('playlists:get', () => getAllPlaylists())
+
+  // Tracks
+  ipcMain.handle('tracks:get', () => getAllTracks())
+  // ipcMain.handle('tracks:get-by-ids', (_e, trackIds: Track['id'][]) => getTracksByIds(trackIds))
+  ipcMain.handle('tracks:delete', (_e, trackIds: Track['id'][], playlistId: Playlist['id']) =>
+    deleteTracks(trackIds, playlistId)
+  )
+
+  // Session
+  ipcMain.handle('session:get', () => getSession())
   ipcMain.handle(
     'session:set',
-    (_e, playlistId: Playlist['id'], trackState: { timePosition: number; trackId: Track['id'] }) =>
-      setActiveSession(playlistId, trackState)
+    (_e, playlistId: Playlist['id'], trackState: Session['trackState']) =>
+      setSession(playlistId, trackState)
   )
   ipcMain.handle('session:set-track', (_e, trackId: Track['id']) => setActiveTrack(trackId))
 
-  //config
+  // Config
   ipcMain.handle('config:get', () => getConfig())
   ipcMain.handle('config:set-volume', (_e, volume: number) => setVolume(volume))
   ipcMain.handle('config:set-sort', (_e, sort: SortTypes) => setSort(sort))

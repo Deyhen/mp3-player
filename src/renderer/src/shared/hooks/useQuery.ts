@@ -50,6 +50,7 @@ export function useQuery<Args extends readonly unknown[], T>(
 
         hasCachedData.current = true
       } catch (error) {
+        console.log(error)
         setError(error)
       } finally {
         setIsLoading(false)

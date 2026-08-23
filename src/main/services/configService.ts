@@ -1,4 +1,4 @@
-import { ConfigType, SortTypes } from '../../types/global'
+import { ConfigType, SortTypes } from '../../types/core'
 import store from '../store'
 
 export function getConfig(): ConfigType {
