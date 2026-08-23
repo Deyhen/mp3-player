@@ -21,12 +21,10 @@ export interface ConfigSlice {
     setMuted: VoidFunction
   }
 }
-export const createConfigSlice: StateCreator<
-  AppState,
-  ImmerMiddleware,
-  [],
-  ConfigSlice
-> = (set, get) => ({
+export const createConfigSlice: StateCreator<AppState, ImmerMiddleware, [], ConfigSlice> = (
+  set,
+  get
+) => ({
   config: {
     volume: 0.5,
     sort: 'default',
@@ -43,7 +41,6 @@ export const createConfigSlice: StateCreator<
         state.config.muted = !get().config.muted
       })
     },
-
 
     setVolume: (volume) => {
       set((state) => {

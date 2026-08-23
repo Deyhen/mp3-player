@@ -48,8 +48,9 @@ async function parseTracksFromPaths(paths: string[]): Promise<Track[]> {
 function saveTracksToCurrentPlaylist(newTracks: Track[]): Track[] {
   const playlists = store.get('playlists')
   const tracks = store.get('tracks')
+  const session = store.get('session')
 
-  const currentPlaylistId = playlists.allIds[0]
+  const currentPlaylistId = session.playlistId
   const currentPlaylist = playlists.byId[currentPlaylistId]
 
   // Add new tracks to normalized store
@@ -60,6 +61,7 @@ function saveTracksToCurrentPlaylist(newTracks: Track[]): Track[] {
   for (const track of newTracks) {
     updatedTracksById[track.id] = track
     if (!updatedTrackIds.includes(track.id)) {
+      // TODO Пересмотреть насколько нужна проверка
       updatedTrackIds.push(track.id)
     }
     newTrackIds.push(track.id)
@@ -140,6 +142,8 @@ export function deleteTracks(
       [playlistId]: updatedPlaylist
     }
   })
+
+  // TODO Пересмотреть механизм удаления песен. Возможно есть вариант оптимизировать его. На ум приходит хранить в треке запись про его использование в плейлистах, но может спровоцировать цикличные зависимости
 
   // Remove tracks that are no longer referenced by any playlist
   const allPlaylistTrackIds = new Set<string>()

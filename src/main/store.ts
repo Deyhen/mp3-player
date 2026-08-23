@@ -29,7 +29,7 @@ const store = new Store<Schema>({
     },
     session: {
       playlistId: defaultPlaylist.id,
-      trackState: null
+      trackState: { timePosition: 0, trackId: '' }
     },
     config: {
       volume: 0.5,

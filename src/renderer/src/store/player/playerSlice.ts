@@ -1,14 +1,14 @@
-import { Session } from "src/types/core";
-import { StateCreator } from "zustand";
-import { AppState, ImmerMiddleware } from "..";
+import { Session } from 'src/types/core'
+import { StateCreator } from 'zustand'
+import { AppState, ImmerMiddleware } from '..'
 
 export interface PlayerSlice {
   player: {
-    timePosition: number,
+    timePosition: number
     isPlaying: boolean
     loading: boolean
-    seekTo: { position: number, _nonce: number }
-  },
+    seekTo: { position: number; _nonce: number }
+  }
   playerActions: {
     seek: (position: number) => void
     setPlayerLoading: (loading: boolean) => void
@@ -19,12 +19,10 @@ export interface PlayerSlice {
   }
 }
 
-export const createPlayerSlice: StateCreator<
-  AppState,
-  ImmerMiddleware,
-  [],
-  PlayerSlice
-> = (set, get) => ({
+export const createPlayerSlice: StateCreator<AppState, ImmerMiddleware, [], PlayerSlice> = (
+  set,
+  get
+) => ({
   player: {
     timePosition: 0,
     isPlaying: false,
@@ -63,6 +61,6 @@ export const createPlayerSlice: StateCreator<
       set((state) => {
         state.player.isPlaying = false
       })
-    },
+    }
   }
 })

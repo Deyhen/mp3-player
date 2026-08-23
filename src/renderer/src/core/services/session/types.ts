@@ -1,4 +1,4 @@
-import { Playlists, Session, Tracks } from "src/types/core";
+import { Playlists, Session, Tracks } from 'src/types/core'
 
 export type PlayMode = 'default' | 'track' | 'playlist'
 

@@ -1,14 +1,12 @@
-import { electronAPI } from '@electron-toolkit/preload';
-import { contextBridge, ipcRenderer } from 'electron';
-import { Playlist, Session, Track, WindowApi } from '../types/core';
+import { electronAPI } from '@electron-toolkit/preload'
+import { contextBridge, ipcRenderer } from 'electron'
+import { Playlist, Session, Track, WindowApi } from '../types/core'
 
 const api: WindowApi = {
   session: {
     getSession: () => ipcRenderer.invoke('session:get'),
-    setSession: (
-      playlistId: Session['playlistId'],
-      trackState: Session['trackState']
-    ) => ipcRenderer.invoke('session:set', playlistId, trackState),
+    setSession: (playlistId: Session['playlistId'], trackState: Session['trackState']) =>
+      ipcRenderer.invoke('session:set', playlistId, trackState),
     setActiveTrack: (trackId: Track['id']) => ipcRenderer.invoke('session:set-track', trackId)
   },
   config: {
@@ -28,8 +26,8 @@ const api: WindowApi = {
   playlists: { getPlaylists: () => ipcRenderer.invoke('playlists:get') },
 
   tracks: {
-    deleteTracks: (trackIds: Track['id'][], playlist: Playlist) =>
-      ipcRenderer.invoke('tracks:delete', trackIds, playlist),
+    deleteTracks: (trackIds: Track['id'][], playlistId: Playlist['id']) =>
+      ipcRenderer.invoke('tracks:delete', trackIds, playlistId),
     getTracks: () => ipcRenderer.invoke('tracks:get')
   },
   window: {

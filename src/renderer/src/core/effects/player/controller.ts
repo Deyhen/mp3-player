@@ -35,7 +35,7 @@ export class PlayerController {
     if (path) this.loadTrack(path)
 
     this.ws?.on('ready', this.onReady)
-    this.ws?.on('interaction', this.onInterfaction)
+    this.ws?.on('interaction', this.onInteraction)
     this.ws?.on('load', this.onLoad)
     this.ws?.on('audioprocess', this.onAudioprocess)
     this.ws?.on('finish', this.onTrackEnd)
@@ -61,26 +61,26 @@ export class PlayerController {
   private subscribe() {
     this.unsubscribers.push(
       useAppStore.subscribe(
-        (s) => s.config.volume,
+        (state) => state.config.volume,
         (volume) => this.ws?.setVolume(volume)
       )
     )
 
     this.unsubscribers.push(
       useAppStore.subscribe(
-        (s) => s.config.muted,
+        (state) => state.config.muted,
         (muted) => this.ws?.setMuted(muted)
       )
     )
     this.unsubscribers.push(
       useAppStore.subscribe(
-        (s) => s.player.isPlaying,
+        (state) => state.player.isPlaying,
         (isPlaying) => (isPlaying ? this.ws?.play() : this.ws?.pause())
       )
     )
     this.unsubscribers.push(
       useAppStore.subscribe(
-        (s) => s.player.seekTo._nonce,
+        (state) => state.player.seekTo._nonce,
         () => {
           const { position } = useAppStore.getState().player.seekTo
           this.ws?.setTime(position)
@@ -116,7 +116,7 @@ export class PlayerController {
     this.setLoading(true)
   }
 
-  private onInterfaction = (newTime: number) => {
+  private onInteraction = (newTime: number) => {
     this.onTimePositionChange(newTime)
   }
 

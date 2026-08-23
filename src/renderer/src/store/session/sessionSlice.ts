@@ -26,7 +26,7 @@ export const createSessionSlice: StateCreator<AppState, ImmerMiddleware, [], Ses
   get
 ) => ({
   session: {
-    focusedTracks: [],
+    focusedTracks: [], // TODO rename to selectedTracks, в рамках пересмотра механики селекта можно избавится от этих данных в сторе
     playlistId: '',
     trackId: '',
     loading: true,
@@ -144,8 +144,6 @@ export const createSessionSlice: StateCreator<AppState, ImmerMiddleware, [], Ses
       set((state) => {
         state.session.trackId = id
       })
-
-      console.log(123)
 
       sessionService.selectTrack(id)
     },

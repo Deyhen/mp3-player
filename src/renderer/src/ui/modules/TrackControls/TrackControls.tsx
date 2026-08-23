@@ -1,6 +1,4 @@
-
 import { clsx } from 'clsx'
-
 
 import NextIcon from '@renderer/assets/svg-icons/icons/NextIcon'
 import PlayIcon from '@renderer/assets/svg-icons/icons/PlayIcon'
@@ -14,12 +12,24 @@ import VolumeIcon from '@renderer/assets/svg-icons/icons/VolumeIcon'
 import VolumeLowIcon from '@renderer/assets/svg-icons/icons/VolumeLowIcon'
 import { usePlayerControl } from '@renderer/core/effects/player'
 import { formatTime } from '@renderer/shared/utils'
-import { useTrackControlsActions, useTrackControlsView } from '@renderer/store/views/trackControlsView'
+import {
+  useTrackControlsActions,
+  useTrackControlsView
+} from '@renderer/store/views/trackControlsView'
 import { WaveLoader } from '@renderer/ui/components'
 
 export const TrackControls = () => {
-  const { currentTrack, currentPlaylist, timePosition, volume, isPlaying, isPlayerLoading, isMuted } = useTrackControlsView()
-  const { playNextTrack, playPrevTrack, setVolume, toggleTrackPlay, setMuted } = useTrackControlsActions()
+  const {
+    currentTrack,
+    currentPlaylist,
+    timePosition,
+    volume,
+    isPlaying,
+    isPlayerLoading,
+    isMuted
+  } = useTrackControlsView()
+  const { playNextTrack, playPrevTrack, setVolume, toggleTrackPlay, setMuted } =
+    useTrackControlsActions()
 
   const waveformRef = usePlayerControl()
 

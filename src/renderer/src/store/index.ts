@@ -10,14 +10,13 @@ export type AppState = ConfigSlice & CollectionSlice & SessionSlice & PlayerSlic
 export type ImmerMiddleware = [['zustand/immer', never]]
 
 export const useAppStore = create<AppState>()(
-
   devtools(
     subscribeWithSelector(
       immer((...a) => ({
         ...createConfigSlice(...a),
         ...createCollectionSlice(...a),
         ...createSessionSlice(...a),
-        ...createPlayerSlice(...a),
+        ...createPlayerSlice(...a)
       }))
     ),
     { name: 'MP3 Player Store' }

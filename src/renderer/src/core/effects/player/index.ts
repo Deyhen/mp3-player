@@ -1,2 +1,2 @@
-export * from "./controller";
-export * from "./usePlayerControl";
+export * from './controller'
+export * from './usePlayerControl'

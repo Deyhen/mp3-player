@@ -1,2 +1,2 @@
-export * from "./configSlice"
-export * from "./selectors"
+export * from './configSlice'
+export * from './selectors'

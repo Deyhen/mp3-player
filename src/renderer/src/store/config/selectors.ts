@@ -1,4 +1,4 @@
-import { AppState } from ".."
+import { AppState } from '..'
 
 export const selectVolume = (state: AppState) => state.config.volume
 export const selectSort = (state: AppState) => state.config.sort

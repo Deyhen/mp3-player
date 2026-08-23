@@ -1,7 +1,4 @@
-export function debounce<T extends (...args: any[]) => any>(
-  fn: T,
-  wait = 300
-) {
+export function debounce<T extends (...args: any[]) => any>(fn: T, wait = 300) {
   let timer: ReturnType<typeof setTimeout> | undefined
   let lastArgs: Parameters<T> | null = null
   let lastThis: any

@@ -51,7 +51,6 @@ export interface WindowApi {
     minimize(): void
     close(): void
   }
-
   fileManager: {
     importMusicFromFiles(): Promise<Track[]>
     importMusicFromFolders(): Promise<Track[]>
