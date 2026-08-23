@@ -121,8 +121,9 @@ export class PlayerController {
   }
 
   private onAudioprocess = (time: number) => {
-    const whole = time | 0
+    const whole = Math.trunc(time)
     if (whole === this.rafTimePositionValue) return
+
     this.rafTimePositionValue = whole
     this.onTimePositionChange(time)
   }
