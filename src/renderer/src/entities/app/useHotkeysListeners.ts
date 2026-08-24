@@ -1,7 +1,7 @@
-import { useAppStore } from "@renderer/store"
-import { selectPlayerActions } from "@renderer/store/player/selectors"
-import { selectSessionActions, selectSessionLoading } from "@renderer/store/session"
-import { useEffect } from "react"
+import { useAppStore } from '@renderer/store'
+import { selectPlayerActions } from '@renderer/store/player/selectors'
+import { selectSessionActions, selectSessionLoading } from '@renderer/store/session'
+import { useEffect } from 'react'
 
 export const useHotkeysListeners = () => {
   const { play, pause, toggleTrackPlay } = useAppStore(selectPlayerActions)

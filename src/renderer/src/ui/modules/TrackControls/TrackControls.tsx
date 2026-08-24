@@ -10,12 +10,12 @@ import PauseIcon from '@renderer/assets/svg-icons/icons/PauseIcon'
 import VolumeFullIcon from '@renderer/assets/svg-icons/icons/VolumeFullIcon'
 import VolumeIcon from '@renderer/assets/svg-icons/icons/VolumeIcon'
 import VolumeLowIcon from '@renderer/assets/svg-icons/icons/VolumeLowIcon'
-import { usePlayerControl } from '@renderer/core/effects/player'
-import { formatTime } from '@renderer/shared/utils'
+import { usePlayerControl } from '@renderer/entities/player'
 import {
   useTrackControlsActions,
   useTrackControlsView
-} from '@renderer/store/views/trackControlsView'
+} from '@renderer/entities/player/views/trackControlsView'
+import { formatTime } from '@renderer/shared/utils'
 import { WaveLoader } from '@renderer/ui/components'
 
 export const TrackControls = () => {

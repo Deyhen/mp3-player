@@ -1,8 +1,8 @@
 import { useEffect } from 'react'
-import { useAppStore } from '../../../store'
-import { selectCollectionActions } from '../../../store/collection'
-import { selectConfigActions } from '../../../store/config'
-import { selectSessionActions } from '../../../store/session'
+import { useAppStore } from '../../store'
+import { selectCollectionActions } from '../../store/collection'
+import { selectConfigActions } from '../../store/config'
+import { selectSessionActions } from '../../store/session'
 import { useHotkeysListeners } from './useHotkeysListeners'
 
 export const useInitApp = () => {

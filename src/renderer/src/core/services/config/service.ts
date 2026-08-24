@@ -1,7 +1,7 @@
-import { Api } from "@renderer/core/api";
-import { debounce } from "@renderer/shared/utils/debounce";
-import { SortTypes } from "src/types/core";
-import { ConfigServiceIE } from "./types";
+import { Api } from '@renderer/core/api'
+import { debounce } from '@renderer/shared/utils/debounce'
+import { SortTypes } from 'src/types/core'
+import { ConfigServiceIE } from './types'
 
 class ConfigService implements ConfigServiceIE {
   private api: Api
@@ -31,7 +31,7 @@ class ConfigService implements ConfigServiceIE {
   async loadConfig() {
     try {
       return await this.api.getConfigService().getConfig()
-    } catch (error) {
+    } catch (e) {
       throw new Error('load config error')
     }
   }

@@ -1,4 +1,4 @@
-import { useInitApp } from './core/effects/app/useInitApp'
+import { useInitApp } from './entities/app/useInitApp'
 import { Frame, Playlists, TrackControls } from './ui/modules'
 
 function App(): React.JSX.Element {
