@@ -29,16 +29,48 @@ class CollectionService implements CollectionServiceIE {
     }
   }
 
+  async loadPlaylist(playlistId: Playlist['id']) {
+    try {
+      const loadedPlaylist = await this.api.getPlaylistsService().getPlaylist(playlistId)
+
+      return loadedPlaylist
+    } catch {
+      throw new Error('playlist load error')
+    }
+  }
+
+  async loadTrack(trackId: Track['id']) {
+    try {
+      const loadedTrack = await this.api.getTracksService().getTrack(trackId)
+
+      return loadedTrack
+    } catch {
+      throw new Error('track load error')
+    }
+  }
+
+  listenTaskProcessing(
+    callback: ({
+      trackId,
+      status
+    }: {
+      trackId: Track['id']
+      status: Track['decodingStatus']
+    }) => void
+  ): VoidFunction {
+    return this.api.getTracksService().listenTracksProcessing(callback)
+  }
+
   async importTracksFromFiles() {
     try {
-      const newTracks = await this.api.getFileManagerService().importFiles()
+      return await this.api.getFileManagerService().importFiles()
     } catch {
       throw new Error('import files error')
     }
   }
   async importTracksFromFolders() {
     try {
-      const newTracks = await this.api.getFileManagerService().importFolders()
+      return await this.api.getFileManagerService().importFolders()
     } catch {
       throw new Error('import files error')
     }

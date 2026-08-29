@@ -46,14 +46,14 @@ export const TrackControls = () => {
 
   return (
     <div className=" w-full px-4 pb-4 text-white rounded-lg flex flex-col items-center gap-3  [-webkit-app-region:drag]">
-      {!currentPlaylist?.trackIds?.length && (
+      {(!currentPlaylist?.trackIds?.length || !currentTrack) && (
         <div className="w-full h-[202px] flex justify-center items-center  [-webkit-app-region:drag]">
           <EmptyFolderIcon className="w-24 h-24 text-primary" />
         </div>
       )}
       <div
         className={clsx('flex flex-col gap-3 w-full items-center h-[110px] mt-2', {
-          hidden: !currentPlaylist?.trackIds?.length
+          hidden: !currentPlaylist?.trackIds?.length || !currentTrack
         })}
       >
         <div
@@ -76,7 +76,7 @@ export const TrackControls = () => {
           className={clsx(
             'w-full  overflow-hidden rounded cursor-pointer [-webkit-app-region:no-drag]',
             !isPlayerLoading && 'animate-fade-in-up',
-            isPlayerLoading && 'hidden'
+            isPlayerLoading && 'invisible'
           )}
         />
       </div>

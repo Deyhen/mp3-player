@@ -1,11 +1,14 @@
+import { WaveSurferOptions } from 'wavesurfer.js'
 import Hover from 'wavesurfer.js/dist/plugins/hover.esm.js'
 
-export const formWaveSurferOptions = (ref: HTMLDivElement) => ({
+export const formWaveSurferOptions = (ref: HTMLDivElement): WaveSurferOptions => ({
   container: ref,
+  normalize: true,
   dragToSeek: true,
   cursorWidth: 0,
   waveColor: '#9c9c9c',
   progressColor: '#de8c33',
+  peaks: [[0, 0, 0]],
   height: 40,
   barWidth: 2,
   barRadius: 2,

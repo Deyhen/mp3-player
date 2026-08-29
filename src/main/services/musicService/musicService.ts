@@ -1,9 +1,11 @@
-import { dialog } from 'electron'
+import { app, dialog } from 'electron'
 import fs from 'fs'
 import { parseFile } from 'music-metadata'
 import path from 'path'
-import type { Playlist, Playlists, Track, Tracks } from '../../types/core'
-import store from '../store'
+import type { Playlist, Playlists, Track, Tracks } from '../../../types/core'
+import store from '../../store'
+import { decodeTracks } from '../decodingService'
+import { DECODE_FRAMES_PER_BUCKET, DECODE_SAMPLE_RATE } from '../decodingService/constants'
 
 const AUDIO_REGEX = /\.(mp3|wav|flac|m4a)$/i
 
@@ -34,7 +36,13 @@ async function parseTracksFromPaths(paths: string[]): Promise<Track[]> {
           path: file,
           title: metadata.common.title ?? path.basename(file),
           artist: metadata.common.artist ?? 'Unknown',
-          duration: metadata.format.duration ?? 0
+          duration: metadata.format.duration ?? 0,
+          waveformMetadata: {
+            waveformPointsCount: metadata.format.duration
+              ? metadata.format.duration * (DECODE_SAMPLE_RATE / DECODE_FRAMES_PER_BUCKET) // fallback value
+              : 0,
+            waveformStatus: 'pending'
+          }
         }
       } catch {
         return null
@@ -45,7 +53,16 @@ async function parseTracksFromPaths(paths: string[]): Promise<Track[]> {
   return parsed.filter(Boolean) as Track[]
 }
 
-function saveTracksToCurrentPlaylist(newTracks: Track[]): Track[] {
+export async function loadWaveform(waveformPath: Track['waveformMetadata']['waveformPath']) {
+  if (!waveformPath) return '' //TODO add handling
+
+  return await fs.promises.readFile(waveformPath, 'utf8')
+}
+
+async function saveTracksToCurrentPlaylist(
+  newTracks: Track[],
+  onStatusChanges: (id: string, status: string) => void
+): Promise<Track[]> {
   const playlists = store.get('playlists')
   const tracks = store.get('tracks')
   const session = store.get('session')
@@ -87,11 +104,17 @@ function saveTracksToCurrentPlaylist(newTracks: Track[]): Track[] {
     }
   })
 
+  decodeTracks(newTrackIds, onStatusChanges).catch((error) => {
+    console.error('decodeTracks error', error)
+  })
+
   // Return all tracks for the updated playlist
   return updatedPlaylist.trackIds.map((id) => updatedTracksById[id])
 }
 
-export async function importMusicFromFiles(): Promise<Track[]> {
+export async function importMusicFromFiles(
+  onStatusChanges: (id: string, status: string) => void
+): Promise<Track[]> {
   const result = await dialog.showOpenDialog({
     properties: ['openFile', 'multiSelections'],
     filters: [{ name: 'Audio Files', extensions: ['mp3', 'wav', 'flac', 'm4a'] }]
@@ -100,10 +123,12 @@ export async function importMusicFromFiles(): Promise<Track[]> {
   if (result.canceled) return []
 
   const tracks = await parseTracksFromPaths(result.filePaths)
-  return saveTracksToCurrentPlaylist(tracks)
+  return saveTracksToCurrentPlaylist(tracks, onStatusChanges)
 }
 
-export async function importMusicFromFolders(): Promise<Track[]> {
+export async function importMusicFromFolders(
+  onStatusChanges: (id: string, status: string) => void
+): Promise<Track[]> {
   const result = await dialog.showOpenDialog({
     properties: ['openDirectory', 'multiSelections']
   })
@@ -112,7 +137,7 @@ export async function importMusicFromFolders(): Promise<Track[]> {
 
   const filePaths = result.filePaths.flatMap(walkDirectory)
   const tracks = await parseTracksFromPaths(filePaths)
-  return saveTracksToCurrentPlaylist(tracks)
+  return saveTracksToCurrentPlaylist(tracks, onStatusChanges)
 }
 
 export function deleteTracks(
@@ -162,6 +187,13 @@ export function deleteTracks(
     if (allPlaylistTrackIds.has(trackId)) {
       updatedTracksById[trackId] = tracks.byId[trackId]
       updatedTrackAllIds.push(trackId)
+    } else {
+      const userDataPath = app.getPath('userData')
+      const trackDir = path.join(userDataPath, 'tracks', trackId)
+      fs.promises.rm(trackDir, {
+        recursive: true,
+        force: true
+      })
     }
   }
 
@@ -178,7 +210,23 @@ export function getAllPlaylists(): Playlists {
   return playlists
 }
 
+export function getPlaylist(playlistId: Playlist['id']): Playlist {
+  const playlist = store.get('playlists').byId[playlistId]
+
+  if (!playlist) throw new Error('playlist not found')
+
+  return playlist
+}
+
 export function getAllTracks(): Tracks {
   const tracks = store.get('tracks')
   return tracks
+}
+
+export function getTrack(trackId: Track['id']): Track {
+  const track = store.get('tracks').byId[trackId]
+
+  if (!track) throw new Error('track not found')
+
+  return track
 }

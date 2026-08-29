@@ -1,9 +1,16 @@
+type WaveformStatus = 'pending' | 'ready' | 'processing' | 'failed'
+
 export interface Track {
   id: string
   path: string
   title: string
   artist: string
   duration: number
+  waveformMetadata: {
+    waveformStatus: WaveformStatus
+    waveformPointsCount: number
+    waveformPath?: string
+  }
 }
 
 export interface Tracks {
@@ -55,12 +62,27 @@ export interface WindowApi {
     importMusicFromFiles(): Promise<Track[]>
     importMusicFromFolders(): Promise<Track[]>
     loadAudioFile(filePath: string): Promise<ArrayBuffer>
+    loadJson(filePath: string): Promise<string>
   }
   tracks: {
     deleteTracks(trackIds: Track['id'][], playlist: Playlist['id']): Promise<Playlist[]>
     getTracks(): Promise<Tracks>
+    getTrack(trackId: Track['id']): Promise<Track>
+
+    tracksProcessing(
+      callback: ({
+        trackId,
+        status
+      }: {
+        trackId: Track['id']
+        status: Track['waveformMetadata']['waveformStatus']
+      }) => void
+    ): VoidFunction
   }
-  playlists: { getPlaylists(): Promise<Playlists> }
+  playlists: {
+    getPlaylists(): Promise<Playlists>
+    getPlaylist(playlistId: Playlist['id']): Promise<Playlist>
+  }
   config: {
     getConfig(): Promise<ConfigType>
     setVolume(volume: number): Promise<void>

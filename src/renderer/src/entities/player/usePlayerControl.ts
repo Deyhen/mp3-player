@@ -13,7 +13,7 @@ export const usePlayerControl = (): React.RefObject<HTMLDivElement | null> => {
   useEffect(() => {
     if (!waveformRef.current || isSessionLoading) return
 
-    wsServiceRef.current = new PlayerController()
+    wsServiceRef.current = PlayerController.instance()
     wsServiceRef.current.init(waveformRef.current)
 
     window.addEventListener('beforeunload', saveSession)

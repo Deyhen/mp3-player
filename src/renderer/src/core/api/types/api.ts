@@ -18,10 +18,12 @@ export interface SessionServiceIE {
 }
 export interface PlaylistsServiceIE {
   getPlaylists(): Promise<Playlists>
+  getPlaylist(playlistId: Playlist['id']): Promise<Playlist>
 }
 export interface TracksServiceIE {
   deleteTracks(trackIds: Track['id'][], playlist: Playlist['id']): Promise<Playlist[]>
   getTracks(): Promise<Tracks>
+  getTrack(trackId: Track['id']): Promise<Track>
 }
 export interface WindowServiceIE {
   minimizeWindow(): void
@@ -31,6 +33,7 @@ export interface FileManagerServiceIE {
   importFiles(): Promise<Track[]>
   importFolders(): Promise<Track[]>
   loadAudioFile(filePath: string): Promise<ArrayBuffer>
+  loadJson(filePath: string): Promise<string>
 }
 
 export interface ApiIE {

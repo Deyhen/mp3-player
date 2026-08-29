@@ -1,4 +1,4 @@
-import { Session } from 'src/types/core'
+import { Session, Track } from 'src/types/core'
 import { StateCreator } from 'zustand'
 import { AppState, ImmerMiddleware } from '..'
 
@@ -8,11 +8,13 @@ export interface PlayerSlice {
     isPlaying: boolean
     loading: boolean
     seekTo: { position: number; _nonce: number }
+    trackWaveformStatus: Track['decodingStatus']
   }
   playerActions: {
     seek: (position: number) => void
     setPlayerLoading: (loading: boolean) => void
     setCurrentTime: (time: Session['trackState']['timePosition']) => void
+    setTrackWaveformStatus: (status: Track['decodingStatus']) => void
     toggleTrackPlay: VoidFunction
     play: VoidFunction
     pause: VoidFunction
@@ -27,7 +29,8 @@ export const createPlayerSlice: StateCreator<AppState, ImmerMiddleware, [], Play
     timePosition: 0,
     isPlaying: false,
     loading: false,
-    seekTo: { position: 0, _nonce: 0 }
+    seekTo: { position: 0, _nonce: 0 },
+    trackWaveformStatus: 'pending'
   },
   playerActions: {
     toggleTrackPlay: () => {
@@ -43,6 +46,11 @@ export const createPlayerSlice: StateCreator<AppState, ImmerMiddleware, [], Play
     setPlayerLoading: (loading) => {
       set((state) => {
         state.player.loading = loading
+      })
+    },
+    setTrackWaveformStatus: (status) => {
+      set((state) => {
+        state.player.trackWaveformStatus = status
       })
     },
 

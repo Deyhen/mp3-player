@@ -13,4 +13,7 @@ export class FileManagerService extends BaseService implements FileManagerServic
   loadAudioFile = async (path: string) => {
     return await this.bridge.fileManager.loadAudioFile(path)
   }
+  loadJson = async (path: string) => {
+    return await this.bridge.fileManager.loadJson(path)
+  }
 }

@@ -21,14 +21,40 @@ const api: WindowApi = {
     loadAudioFile: async (filePath: string): Promise<ArrayBuffer> => {
       const buf: Buffer = await ipcRenderer.invoke('music:load-buffer', filePath)
       return buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength) as ArrayBuffer
+    },
+    loadJson: async (filePath: string): Promise<string> => {
+      return await ipcRenderer.invoke('music:load-json', filePath)
     }
   },
-  playlists: { getPlaylists: () => ipcRenderer.invoke('playlists:get') },
+  playlists: {
+    getPlaylists: () => ipcRenderer.invoke('playlists:getAll'),
+    getPlaylist: (playlistId: Playlist['id']) => ipcRenderer.invoke('playlists:get', playlistId)
+  },
 
   tracks: {
     deleteTracks: (trackIds: Track['id'][], playlistId: Playlist['id']) =>
       ipcRenderer.invoke('tracks:delete', trackIds, playlistId),
-    getTracks: () => ipcRenderer.invoke('tracks:get')
+    getTracks: () => ipcRenderer.invoke('tracks:getAll'),
+    getTrack: (trackId: Track['id']) => ipcRenderer.invoke('tracks:get', trackId),
+    tracksProcessing: (
+      callback: ({
+        trackId,
+        status
+      }: {
+        trackId: Track['id']
+        status: Track['waveformMetadata']['waveformStatus']
+      }) => void
+    ) => {
+      const listener = (_e, args) => {
+        callback(args)
+      }
+
+      ipcRenderer.on('tracks:track-status-changed', listener)
+
+      return () => {
+        ipcRenderer.removeListener('tracks:track-status-changed', listener)
+      }
+    }
   },
   window: {
     close: () => ipcRenderer.invoke('window:close'),

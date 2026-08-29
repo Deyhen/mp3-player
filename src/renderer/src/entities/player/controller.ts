@@ -15,6 +15,15 @@ export class PlayerController {
   private onTrackEndHandle: () => Promise<void>
   private setLoading: (loading: boolean) => void
 
+  private static _instance: PlayerController | null = null
+
+  static instance() {
+    if (!PlayerController._instance) {
+      PlayerController._instance = new PlayerController()
+    }
+    return PlayerController._instance
+  }
+
   constructor() {
     const state = useAppStore.getState()
 
@@ -32,7 +41,7 @@ export class PlayerController {
     const state = useAppStore.getState()
     const trackId = state.session.trackId
     const path = state.collection.tracks.byId[trackId]?.path
-    if (path) this.loadTrack(path)
+    if (path) this.loadTrack(path, trackId)
 
     this.ws?.on('ready', this.onReady)
     this.ws?.on('interaction', this.onInteraction)
@@ -43,7 +52,7 @@ export class PlayerController {
     this.subscribe()
   }
 
-  async loadTrack(path: string) {
+  async loadTrack(path: string, trackId: string) {
     if (!path || !this.ws) return
 
     this.setLoading(true)
@@ -55,7 +64,25 @@ export class PlayerController {
     if (this.lastObjectUrl) URL.revokeObjectURL(this.lastObjectUrl)
     this.lastObjectUrl = url
 
-    this.ws.load(url)
+    const state = useAppStore.getState()
+    const track = state.collection.tracks.byId[trackId]
+
+    if (
+      track.waveformMetadata.waveformStatus !== 'ready' ||
+      !track.waveformMetadata?.waveformPath
+    ) {
+      const fakePeaks = new Float32Array(track.waveformMetadata.waveformPointsCount).fill(0)
+      await this.ws.load(url, [fakePeaks], track.duration)
+      return
+    }
+
+    const waveformJson = await this.api
+      .getFileManagerService()
+      .loadJson(track.waveformMetadata.waveformPath)
+    const waveform = JSON.parse(waveformJson) as { rms: number[] } //TODO type this
+    const shaped = waveform.rms.map((value) => Math.pow(value, 2)) //TODO make util with constant
+
+    await this.ws.load(url, [shaped], track.duration)
   }
 
   private subscribe() {
@@ -92,7 +119,7 @@ export class PlayerController {
         (s) => s.session.trackId,
         (trackId) => {
           const { byId } = useAppStore.getState().collection.tracks
-          this.loadTrack(byId[trackId].path)
+          this.loadTrack(byId[trackId].path, trackId)
         }
       )
     )
@@ -110,6 +137,8 @@ export class PlayerController {
     if (isPlaying) {
       this.ws.play()
     }
+
+    this.ws?.setOptions({})
   }
 
   private onLoad = () => {
@@ -130,6 +159,26 @@ export class PlayerController {
 
   private onTrackEnd = () => {
     this.onTrackEndHandle()
+  }
+
+  updateWaveform = async (trackId: string) => {
+    const state = useAppStore.getState()
+    const currentTrack = state.session.trackId
+    const trackWaveformPath = state.collection.tracks.byId[trackId].waveformMetadata.waveformPath
+    console.log('work', trackWaveformPath)
+    if (!trackWaveformPath || currentTrack !== trackId) return
+
+    const waveformJson = await this.api.getFileManagerService().loadJson(trackWaveformPath)
+    const waveform = JSON.parse(waveformJson) as { rms: number[] } //TODO type this
+
+    const shaped = waveform.rms.map((value) => Math.pow(value, 2))
+
+    const buffer = this.ws?.getDecodedData()
+
+    const channel = buffer?.getChannelData(0)
+    channel?.fill(0)
+    channel?.set(shaped.slice(0, channel.length))
+    this.ws?.setOptions({})
   }
 
   destroy() {

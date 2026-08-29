@@ -1,5 +1,5 @@
 import { collectionService } from '@renderer/core/services/collection'
-import { Playlists, Tracks } from 'src/types/core'
+import { Playlist, Playlists, Track, Tracks } from 'src/types/core'
 import { StateCreator } from 'zustand'
 import { AppState, ImmerMiddleware } from '..'
 
@@ -12,6 +12,8 @@ export interface CollectionSlice {
   }
   collectionActions: {
     loadCollection: () => Promise<void>
+    loadTrack: (trackId: Track['id']) => Promise<Track>
+    loadPlaylist: (playlistId: Playlist['id']) => Promise<Playlist>
     importTracksFromFolders: () => Promise<void>
     importTracksFromFiles: () => Promise<void>
     deleteTracks: (all: boolean) => Promise<void>
@@ -75,6 +77,20 @@ export const createCollectionSlice: StateCreator<AppState, ImmerMiddleware, [], 
     importTracksFromFolders: async () => {
       await collectionService.importTracksFromFolders()
       await get().collectionActions.loadCollection()
+    },
+    loadTrack: async (trackId) => {
+      const track = await collectionService.loadTrack(trackId)
+      set((state) => {
+        state.collection.tracks.byId[trackId] = track
+      })
+      return track
+    },
+    loadPlaylist: async (playlistId) => {
+      const playlist = await collectionService.loadPlaylist(playlistId)
+      set((state) => {
+        state.collection.playlists.byId[playlistId] = playlist
+      })
+      return playlist
     }
   }
 })

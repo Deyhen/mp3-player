@@ -1,4 +1,4 @@
-import { WindowApi } from './core'
+import { WindowApi } from '../core'
 
 declare global {
   interface Window {

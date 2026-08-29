@@ -9,4 +9,19 @@ export class TracksService extends BaseService implements TracksServiceIE {
   getTracks = async () => {
     return await this.bridge.tracks.getTracks()
   }
+  getTrack = async (trackId: Track['id']) => {
+    return await this.bridge.tracks.getTrack(trackId)
+  }
+
+  listenTracksProcessing = (
+    callback: ({
+      trackId,
+      status
+    }: {
+      trackId: Track['id']
+      status: Track['decodingStatus']
+    }) => void
+  ): VoidFunction => {
+    return this.bridge.tracks.tracksProcessing(callback)
+  }
 }

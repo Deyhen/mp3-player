@@ -1,5 +1,5 @@
-import type { Playlist, Session, Track } from '../../types/core'
-import store from '../store'
+import type { Playlist, Session, Track } from '../../../types/core'
+import store from '../../store'
 
 export function getSession(): Session {
   const session = store.get('session')
