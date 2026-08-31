@@ -55,7 +55,7 @@ class CollectionService implements CollectionServiceIE {
       status
     }: {
       trackId: Track['id']
-      status: Track['decodingStatus']
+      status: Track['waveformMetadata']['waveformStatus']
     }) => void
   ): VoidFunction {
     return this.api.getTracksService().listenTracksProcessing(callback)

@@ -6,25 +6,7 @@ import type { Playlist, Playlists, Track, Tracks } from '../../../types/core'
 import store from '../../store'
 import { decodeTracks } from '../decodingService'
 import { DECODE_FRAMES_PER_BUCKET, DECODE_SAMPLE_RATE } from '../decodingService/constants'
-
-const AUDIO_REGEX = /\.(mp3|wav|flac|m4a)$/i
-
-function walkDirectory(dirPath: string): string[] {
-  const result: string[] = []
-  const entries = fs.readdirSync(dirPath)
-
-  for (const entry of entries) {
-    const full = path.join(dirPath, entry)
-    const stats = fs.statSync(full)
-    if (stats.isDirectory()) {
-      result.push(...walkDirectory(full))
-    } else if (AUDIO_REGEX.test(full)) {
-      result.push(full)
-    }
-  }
-
-  return result
-}
+import { FileStorageService } from '../FileStorageService'
 
 async function parseTracksFromPaths(paths: string[]): Promise<Track[]> {
   const parsed = await Promise.all(
@@ -56,7 +38,7 @@ async function parseTracksFromPaths(paths: string[]): Promise<Track[]> {
 export async function loadWaveform(waveformPath: Track['waveformMetadata']['waveformPath']) {
   if (!waveformPath) return '' //TODO add handling
 
-  return await fs.promises.readFile(waveformPath, 'utf8')
+  return await FileStorageService.readFileAsJson(waveformPath)
 }
 
 async function saveTracksToCurrentPlaylist(
@@ -134,8 +116,10 @@ export async function importMusicFromFolders(
   })
 
   if (result.canceled) return []
-
-  const filePaths = result.filePaths.flatMap(walkDirectory)
+  const AUDIO_REGEX = /\.(mp3|wav|flac|m4a)$/i
+  const filePaths = result.filePaths.flatMap((path) =>
+    FileStorageService.walkDirectory(path, AUDIO_REGEX)
+  )
   const tracks = await parseTracksFromPaths(filePaths)
   return saveTracksToCurrentPlaylist(tracks, onStatusChanges)
 }

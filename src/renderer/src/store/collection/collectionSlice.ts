@@ -52,8 +52,10 @@ export const createCollectionSlice: StateCreator<AppState, ImmerMiddleware, [], 
           state.collection.loading = false
           state.collection.error = undefined
         })
+
+        await get().sessionActions.loadSession()
       } catch (error) {
-        console.log('error', error)
+        console.error('error', error)
         set((state) => {
           state.collection.error = error
           state.collection.loading = false
@@ -69,6 +71,12 @@ export const createCollectionSlice: StateCreator<AppState, ImmerMiddleware, [], 
       collectionService.deleteTracks(tracksToDelete, currentPlaylistId)
 
       await get().collectionActions.loadCollection()
+
+      if (!get().collection.playlists.byId[currentPlaylistId].trackIds.length) {
+        set((state) => {
+          state.session.trackId = ''
+        })
+      }
     },
     importTracksFromFiles: async () => {
       await collectionService.importTracksFromFiles()

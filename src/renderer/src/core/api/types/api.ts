@@ -30,8 +30,8 @@ export interface WindowServiceIE {
   closeWindow(): void
 }
 export interface FileManagerServiceIE {
-  importFiles(): Promise<Track[]>
-  importFolders(): Promise<Track[]>
+  importFiles(): Promise<void>
+  importFolders(): Promise<void>
   loadAudioFile(filePath: string): Promise<ArrayBuffer>
   loadJson(filePath: string): Promise<string>
 }

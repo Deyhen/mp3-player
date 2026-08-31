@@ -118,6 +118,7 @@ export class PlayerController {
       useAppStore.subscribe(
         (s) => s.session.trackId,
         (trackId) => {
+          if (!trackId) return
           const { byId } = useAppStore.getState().collection.tracks
           this.loadTrack(byId[trackId].path, trackId)
         }

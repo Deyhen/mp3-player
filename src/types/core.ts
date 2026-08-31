@@ -59,8 +59,8 @@ export interface WindowApi {
     close(): void
   }
   fileManager: {
-    importMusicFromFiles(): Promise<Track[]>
-    importMusicFromFolders(): Promise<Track[]>
+    importMusicFromFiles(): Promise<void>
+    importMusicFromFolders(): Promise<void>
     loadAudioFile(filePath: string): Promise<ArrayBuffer>
     loadJson(filePath: string): Promise<string>
   }
