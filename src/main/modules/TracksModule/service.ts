@@ -39,7 +39,7 @@ export class TracksService {
     onStatusChanges: (id: string, status: string) => void
   ) {
     const tracks = TracksController.getAllTracks()
-    const session = SessionController.getSessionTemp()
+    const session = SessionController.getSession()
 
     const currentPlaylistId = session.playlistId
     const currentPlaylist = PlaylistsController.getPlaylist(currentPlaylistId)

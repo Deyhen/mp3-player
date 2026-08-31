@@ -4,6 +4,7 @@ import { Playlist, Session, Track, WindowApi } from '../types/core'
 
 const api: WindowApi = {
   session: {
+    initSession: () => ipcRenderer.invoke('session:init'),
     getSession: () => ipcRenderer.invoke('session:get'),
     setSession: (playlistId: Session['playlistId'], trackState: Session['trackState']) =>
       ipcRenderer.invoke('session:set', playlistId, trackState),

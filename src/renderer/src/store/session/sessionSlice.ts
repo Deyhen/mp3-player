@@ -12,6 +12,7 @@ export interface SessionSlice {
     error?: unknown
   }
   sessionActions: {
+    initSession: () => Promise<void>
     loadSession: () => Promise<void>
     playNextTrack: () => Promise<void>
     playPrevTrack: () => Promise<void>
@@ -45,14 +46,14 @@ export const createSessionSlice: StateCreator<AppState, ImmerMiddleware, [], Ses
         trackState
       })
     },
-    loadSession: async () => {
+    initSession: async () => {
       set((state) => {
         state.session.loading = true
         state.session.error = undefined
       })
 
       try {
-        const loadedSession = await sessionService.loadSession()
+        const loadedSession = await sessionService.initSession()
 
         set((state) => {
           state.session.playlistId = loadedSession.playlistId
@@ -61,12 +62,21 @@ export const createSessionSlice: StateCreator<AppState, ImmerMiddleware, [], Ses
           state.player.timePosition = loadedSession.trackState.timePosition
         })
       } catch (error) {
-        console.log('error', error)
+        console.error('error', error)
         set((state) => {
           state.session.error = error
           state.session.loading = false
         })
       }
+    },
+    loadSession: async () => {
+      const loadedSession = await sessionService.loadSession()
+
+      set((state) => {
+        state.session.playlistId = loadedSession.playlistId
+        state.session.trackId = loadedSession.trackState.trackId
+        state.player.timePosition = loadedSession.trackState.timePosition
+      })
     },
 
     playNextTrack: async () => {

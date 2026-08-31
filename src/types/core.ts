@@ -50,6 +50,7 @@ export interface TracksFilters {
 
 export interface WindowApi {
   session: {
+    initSession(): Promise<Session>
     getSession(): Promise<Session>
     setSession(playlistId: Session['playlistId'], trackState: Session['trackState']): Promise<void>
     setActiveTrack(trackId: Track['id']): Promise<void>

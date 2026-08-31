@@ -20,12 +20,16 @@ class SessionService implements SessionServiceIE {
     this.api = Api.instance()
   }
 
-  async loadSession() {
+  async initSession() {
     try {
-      return await this.api.getSessionService().getSession()
+      return await this.api.getSessionService().initSession()
     } catch {
-      throw new Error('load session error')
+      throw new Error('init session error')
     }
+  }
+
+  async loadSession() {
+    return await this.api.getSessionService().getSession()
   }
 
   saveSession({ playlistId, trackState }: SaveSessionParams) {

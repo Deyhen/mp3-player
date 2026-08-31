@@ -1,53 +1,33 @@
-import { Playlist, Session, Track } from '../../../types/core'
+import { Session, Track } from '../../../types/core'
 import store from '../../store'
-import { PlaylistsController } from '../PlaylistsModule'
-import { TracksController } from '../TracksModule'
+import { SessionService } from './service'
 
 export class SessionController {
-  static getSessionTemp(): Session {
+  static getSession(): Session {
     return store.get('session')
   }
-  static getSession(): Session {
-    const session = SessionController.getSessionTemp()
-    const playlists = PlaylistsController.getAllPlaylists()
-    const tracks = TracksController.getAllTracks()
 
-    const defaultPlaylistId = playlists.allIds[0]
-    const playlistId = playlists.byId[session.playlistId] ? session.playlistId : defaultPlaylistId
-    // TODO Пересмотреть коректно ли работает, возможен баг из за дефолтного стора
+  static updateSession(updatedSession: Partial<Session>) {
+    const session = SessionController.getSession()
+    store.set('session', {
+      ...session,
+      ...updatedSession
+    })
+  }
 
-    const playlist = playlists.byId[playlistId]
+  static initSession(): Session {
+    const updated = SessionService.initSession()
 
-    const trackExists =
-      playlist.trackIds.includes(session.trackState.trackId) &&
-      tracks.byId[session.trackState.trackId]
-
-    const validTrackId = trackExists ? session.trackState.trackId : (playlist.trackIds[0] ?? null)
-
-    const updated: Session = {
-      playlistId,
-      trackState: {
-        trackId: validTrackId,
-        timePosition: trackExists ? session.trackState.timePosition : 0
-      }
-    }
-
-    store.set('session', updated)
+    SessionController.updateSession(updated)
     return updated
   }
 
   static setActiveTrack(trackId: Track['id']): void {
-    const session = SessionController.getSessionTemp()
-    store.set('session', {
-      ...session,
+    SessionController.updateSession({
       trackState: {
         trackId,
         timePosition: 0
       }
     })
-  }
-
-  static setSession(playlistId: Playlist['id'], trackState: Session['trackState']): void {
-    store.set('session', { playlistId, trackState })
   }
 }

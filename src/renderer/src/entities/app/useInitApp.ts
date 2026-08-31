@@ -9,16 +9,16 @@ import { useHotkeysListeners } from './useHotkeysListeners'
 export const useInitApp = () => {
   const { loadConfig } = useAppStore(selectConfigActions)
   const { loadCollection } = useAppStore(selectCollectionActions)
-  const { loadSession } = useAppStore(selectSessionActions)
+  const { initSession } = useAppStore(selectSessionActions)
   useTracksProcessingInit()
 
   useEffect(() => {
     const init = async () => {
       await Promise.all([loadConfig(), loadCollection()])
-      await loadSession()
+      await initSession()
     }
     init()
-  }, [loadCollection, loadConfig, loadSession])
+  }, [loadCollection, loadConfig, initSession])
 
   useHotkeysListeners()
 }

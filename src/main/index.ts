@@ -98,10 +98,11 @@ app.whenReady().then(() => {
 
   // Session
   ipcMain.handle('session:get', () => SessionController.getSession())
+  ipcMain.handle('session:init', () => SessionController.initSession())
   ipcMain.handle(
     'session:set',
     (_e, playlistId: Playlist['id'], trackState: Session['trackState']) =>
-      SessionController.setSession(playlistId, trackState)
+      SessionController.updateSession({ playlistId, trackState })
   )
   ipcMain.handle('session:set-track', (_e, trackId: Track['id']) =>
     SessionController.setActiveTrack(trackId)

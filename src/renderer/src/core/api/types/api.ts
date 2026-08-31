@@ -12,6 +12,7 @@ export interface ConfigServiceIE {
   setSort(sort: SortTypes): Promise<void>
 }
 export interface SessionServiceIE {
+  initSession(): Promise<Session>
   getSession(): Promise<Session>
   setSession(playlistId: Session['playlistId'], trackState: Session['trackState']): Promise<void>
   setActiveTrack(trackId: Track['id']): Promise<void>

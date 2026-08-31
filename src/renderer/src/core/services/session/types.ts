@@ -25,6 +25,7 @@ export interface TrackNavigationResult {
 }
 
 export interface SessionServiceIE {
+  initSession: () => Promise<Session>
   loadSession: () => Promise<Session>
   playNextTrack: (params: PlayNextTrackParams) => TrackNavigationResult
   playPrevTrack: (params: PlayPrevTrackParams) => TrackNavigationResult
